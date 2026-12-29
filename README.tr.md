@@ -25,6 +25,20 @@ altf10 altı saatte bir GitHub'da yeni sürüm var mı diye bakar ve arka planda
 
 Elle güncellemek için altf10'u tepsiden kapat, yeni zip'i eski klasörün üstüne çıkar. Ayarların, günlük ve pano kasası `altf10.exe`'nin yanında durur, zip'in içinde yoktur.
 
+## Linux ve macOS (deneysel)
+
+Bu paketler otomatik testlerden geçiyor ama henüz kimse gerçek bir bilgisayarda bunlarla ekran kaydetmedi. Kendilerini güncellemezler. Bir şey bozulursa `log.txt` ile birlikte [bildir](https://github.com/omersrnone/altf10/issues). Ayarlar ve günlük kullanıcının ayar klasöründe durur: Linux'ta `~/.config/altf10`.
+
+**Linux (x64, Ubuntu 24.04, Debian 13 ya da yenisi):** `linux-x64-experimental.tar.gz` dosyasını indir, GStreamer'ı kur, `altf10`'u çalıştır. Öteki dağıtımlarda aynı paketlerin karşılıkları gerekir.
+
+```bash
+sudo apt install gstreamer1.0-plugins-{base,good,bad,ugly} gstreamer1.0-{libav,pulseaudio,pipewire,x}
+```
+
+Wayland'da programlar genel kısayol tanımlayamaz. Sistem ayarlarından bir kısayola `altf10 save` komutunu ver.
+
+**macOS (13 ya da yenisi, Apple işlemcili):** `macos-arm64-experimental.zip` dosyasını indir, `altf10.app`'i Uygulamalar'a taşı ve aç. Apple geliştirici hesabıyla imzalı olmadığı için macOS ilk açılışta engeller. Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç ile izin ver, sonra Ekran Kaydı ve Mikrofon izinlerini aç.
+
 ## Gizlilik
 
 Klipler, metinler ve pano geçmişi bilgisayarından çıkmaz. altf10 yalnızca GitHub'da güncelleme aramak (kapatılabilir) ve istersen konuşma modelini indirmek (574 MB) için internete bağlanır.
@@ -43,11 +57,11 @@ winget install gstreamerproject.gstreamer
 .\dev.ps1 test
 ```
 
-**Linux ve macOS:** kodu var ve CI derliyor, ama henüz gerçek bilgisayarda denenmedi, hazır paketi de yok. Gereken paketler [ci.yml](.github/workflows/ci.yml) dosyasında.
+**Linux ve macOS:** kurulacak kitaplıklar [.github/actions](.github/actions) klasöründe. Sonra doğrudan `cargo` kullan. Paketleri `package.sh` hazırlar.
 
 ## Sürüm yayınlama
 
-`Cargo.toml` içindeki `version` değerini değiştir, commitle, aynı numarayla etiket gönder. CI test eder, derler ve Windows zip'ini yayınlar.
+`Cargo.toml` içindeki `version` değerini değiştir, `Cargo.lock` da değişsin diye bir kez derle, commitle, aynı numarayla etiket gönder. CI test eder, derler ve paketleri yayınlar.
 
 ```powershell
 git tag v0.1.0
@@ -56,4 +70,4 @@ git push origin v0.1.0
 
 ## Üçüncü taraf yazılımlar
 
-Windows paketinde [GStreamer](https://gstreamer.freedesktop.org) kitaplıkları vardır. Lisansları zip'teki `licenses` klasöründedir.
+Windows ve macOS paketlerinde [GStreamer](https://gstreamer.freedesktop.org) kitaplıkları vardır. Lisansları `licenses` klasöründedir, macOS'ta `altf10.app/Contents/Resources` içinde.

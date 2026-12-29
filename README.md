@@ -25,6 +25,20 @@ altf10 checks GitHub for a new version every six hours and downloads it in the b
 
 To update by hand, quit altf10 from the tray and extract the new zip over the old folder. Your settings, log and clipboard vault live next to `altf10.exe` and are not in the zip.
 
+## Linux and macOS (experimental)
+
+These packages pass the automated tests, but nobody has recorded a screen with them on a real computer yet. They do not update themselves. If something breaks, please [open an issue](https://github.com/omersrnone/altf10/issues) with your `log.txt`. Both keep settings and the log in your user config folder: `~/.config/altf10` on Linux.
+
+**Linux (x64, Ubuntu 24.04, Debian 13 or newer):** download the `linux-x64-experimental.tar.gz`, install GStreamer, then run `altf10`. Other distributions need the matching packages.
+
+```bash
+sudo apt install gstreamer1.0-plugins-{base,good,bad,ugly} gstreamer1.0-{libav,pulseaudio,pipewire,x}
+```
+
+On Wayland, programs cannot register global shortcuts. Bind the command `altf10 save` to a shortcut in your system settings.
+
+**macOS (13 or newer, Apple silicon):** download the `macos-arm64-experimental.zip`, move `altf10.app` to Applications and open it. The app is not signed with an Apple developer account, so macOS blocks it the first time. Allow it under System Settings > Privacy & Security > Open Anyway, then allow Screen Recording and Microphone.
+
 ## Privacy
 
 Clips, transcripts and clipboard history stay on your computer. altf10 goes online only to check GitHub for updates, which you can turn off, and to download the speech model (574 MB) when you choose to.
@@ -43,11 +57,11 @@ winget install gstreamerproject.gstreamer
 .\dev.ps1 test
 ```
 
-**Linux and macOS:** the code is there and CI compiles it, but it has not been tried on real machines yet and there are no ready packages. The packages to install are listed in [ci.yml](.github/workflows/ci.yml).
+**Linux and macOS:** the libraries to install are listed in [.github/actions](.github/actions). Then use `cargo` directly. `package.sh` makes the packages.
 
 ## Release
 
-Set `version` in `Cargo.toml`, commit, then push a matching tag. CI tests, builds and publishes the Windows zip.
+Set `version` in `Cargo.toml`, build once so `Cargo.lock` follows, commit, then push a matching tag. CI tests, builds and publishes the packages.
 
 ```powershell
 git tag v0.1.0
@@ -56,4 +70,4 @@ git push origin v0.1.0
 
 ## Third-party software
 
-The Windows package contains [GStreamer](https://gstreamer.freedesktop.org) libraries. Their licenses are in the `licenses` folder of the zip.
+The Windows and macOS packages contain [GStreamer](https://gstreamer.freedesktop.org) libraries. Their licenses are in the `licenses` folder, on macOS inside `altf10.app/Contents/Resources`.

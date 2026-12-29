@@ -1,0 +1,28 @@
+name: GStreamer (macOS)
+description: Installs Rust stable and the official GStreamer framework that package.sh copies from
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        get() {
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$1" "https://gstreamer.freedesktop.org/data/pkg/osx/1.28.9/$1"
+          echo "$2  $RUNNER_TEMP/$1" | shasum -a 256 -c -
+        }
+        get gstreamer-1.0-1.28.9-universal.pkg 05d27c8e9b4374bbcf1788cf1604bb4b1a4bdcbdc13bc37b67d3a225c8aa86a6 &
+        first=$!
+        get gstreamer-1.0-devel-1.28.9-universal.pkg 54e27ccc9af096f7f12cff32b6111b7f1b867d968cb8888e80719ad46a97c777
+        wait $first
+        for p in gstreamer-1.0-1.28.9-universal gstreamer-1.0-devel-1.28.9-universal; do
+          sudo installer -pkg "$RUNNER_TEMP/$p.pkg" -target /
+        done
+        command -v pkg-config || brew install pkgconf
+        gst=/Library/Frameworks/GStreamer.framework/Versions/1.0
+        {
+          echo "PKG_CONFIG_PATH=$gst/lib/pkgconfig"
+          echo "OPENSSL_DIR=$gst"
+          echo "MACOSX_DEPLOYMENT_TARGET=13.0"
+          echo "RUSTFLAGS=-C link-arg=-Wl,-rpath,$gst/lib -C link-arg=-Wl,-headerpad_max_install_names"
+        } >> "$GITHUB_ENV"
+        rustup toolchain install stable --profile minimal --component clippy
+        rustup default stable

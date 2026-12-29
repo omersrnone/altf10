@@ -1113,18 +1113,19 @@ impl Ui {
             }
         }));
         let update = on("auto-update", tr("Kendiliğinden güncelle", "Update automatically"), d.auto_update, |c, on| c.auto_update = on, cx);
-        recording.push(section(
-            tr("Uygulama", "App"),
-            vec![
-                row("Dil / Language", tr("Menüler ve mesajlar", "Menus and messages").into(), ui_language.into_any_element()),
-                row(startup_label, tr("Kayıt arka planda kendiliğinden başlar", "Recording starts by itself in the background").into(), startup.into_any_element()),
-                row(
-                    tr("Kendiliğinden güncelle", "Update automatically"),
-                    tf!("Şu anki sürüm {}. Yenisi arkada iner, altf10 yeniden açılınca kurulur.", "Current version: {}. New ones download in the background and install the next time altf10 starts.", env!("CARGO_PKG_VERSION")),
-                    update,
-                ),
-            ],
-        ));
+        let mut app = vec![
+            row("Dil / Language", tr("Menüler ve mesajlar", "Menus and messages").into(), ui_language.into_any_element()),
+            row(startup_label, tr("Kayıt arka planda kendiliğinden başlar", "Recording starts by itself in the background").into(), startup.into_any_element()),
+        ];
+        // Yalnızca indirilen Windows paketi kendini günceller.
+        if crate::update::home().is_some() {
+            app.push(row(
+                tr("Kendiliğinden güncelle", "Update automatically"),
+                tf!("Şu anki sürüm {}. Yenisi arkada iner, altf10 yeniden açılınca kurulur.", "Current version: {}. New ones download in the background and install the next time altf10 starts.", env!("CARGO_PKG_VERSION")),
+                update,
+            ));
+        }
+        recording.push(section(tr("Uygulama", "App"), app));
         let dirty = s.dirty(cx);
         let restarts = minutes != Some(s.saved.minutes) || !s.draft.same_recording(&s.saved);
         let sections = match s.tab {

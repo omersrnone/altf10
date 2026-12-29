@@ -13,11 +13,9 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  package:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 60
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check version
@@ -47,13 +45,60 @@ jobs:
           "$((Get-FileHash $zip).Hash.ToLower())  $($zip.Name)" | Set-Content "$zip.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: package
+          name: package-windows
+          path: target/altf10-*.zip*
+          if-no-files-found: error
+
+  linux:
+    name: linux (experimental)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-linux
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          bash package.sh "v$version"
+          test "$(target/package/altf10-*/altf10 check)" = "$version"
+          cd target && for f in altf10-*-experimental.tar.gz; do shasum -a 256 "$f" > "$f.sha256"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-linux
+          path: target/altf10-*.tar.gz*
+          if-no-files-found: error
+
+  macos:
+    name: macos (experimental)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-macos
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          bash package.sh "v$version"
+          # Without the installed framework, so a library missing from the app is noticed.
+          sudo mv /Library/Frameworks/GStreamer.framework "$RUNNER_TEMP/"
+          mkdir "$RUNNER_TEMP/app" && ditto -x -k target/altf10-*-experimental.zip "$RUNNER_TEMP/app"
+          test "$("$RUNNER_TEMP/app/altf10.app/Contents/MacOS/altf10" check)" = "$version"
+          cd target && for f in altf10-*-experimental.zip; do shasum -a 256 "$f" > "$f.sha256"; done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-macos
           path: target/altf10-*.zip*
           if-no-files-found: error
 
   publish:
-    if: github.ref_type == 'tag'
-    needs: package
+    # Only Windows is required: a failed experimental package must not hold back a Windows update.
+    # Rerunning the failed job adds its package to the release.
+    if: always() && github.ref_type == 'tag' && needs.windows.result == 'success'
+    needs: [windows, linux, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,11 +107,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - run: gh run download "$GITHUB_RUN_ID" --name package
+      - run: gh run download "$GITHUB_RUN_ID" --pattern 'package-*'
       # The release may already exist if it was created on the GitHub page.
       - run: |
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" altf10-*.zip* --clobber
+            gh release upload "$GITHUB_REF_NAME" package-*/altf10-* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" altf10-*.zip* --verify-tag --generate-notes
+            gh release create "$GITHUB_REF_NAME" package-*/altf10-* --verify-tag --generate-notes \
+              --notes "The Linux and macOS packages are experimental: they pass the automated tests but nobody has recorded a screen with them yet. See the README before you install them."
           fi

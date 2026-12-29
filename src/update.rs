@@ -32,7 +32,7 @@ fn current() -> Version {
 }
 
 /// Programın klasörü; güncellenebilen bir paket değilse None.
-fn home() -> Option<PathBuf> {
+pub fn home() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     (cfg!(windows) && exe.file_name()? == "altf10.exe" && dir.join("gstreamer-1.0-0.dll").exists()).then(|| dir.into())
@@ -114,7 +114,14 @@ fn prepare(update: &Path, current: Version, api: &str, files: &str) -> Result<Op
 /// "altf10 check": paket eksiksiz mi, sürümü ne.
 pub fn check() -> Result<()> {
     gstreamer::init()?;
-    for name in ["matroskamux", "opusenc", "audiorate", "taginject", "decodebin", "mp4mux", "appsink"] {
+    let os: &[&str] = if cfg!(target_os = "macos") {
+        &["avfvideosrc", "osxaudiosrc"]
+    } else if cfg!(target_os = "linux") {
+        &["ximagesrc", "pulsesrc"]
+    } else {
+        &[]
+    };
+    for name in ["matroskamux", "opusenc", "audiorate", "taginject", "decodebin", "mp4mux", "appsink"].iter().chain(os) {
         gstreamer::ElementFactory::find(name).with_context(|| name.to_string())?;
     }
     println!("{}", env!("CARGO_PKG_VERSION"));
