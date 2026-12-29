@@ -16,6 +16,7 @@ mod ring;
 mod save;
 mod text;
 mod ui;
+mod update;
 mod vault;
 
 use crate::lang::tr;
@@ -31,6 +32,7 @@ use std::{
 /// altf10 save [config.toml]             çalışan kayda "şimdi kaydet" der (Wayland kısayolu için)
 /// altf10 clipboard [config.toml]        pano geçmişini açar (sonda "hidden": yalnızca arka planda başlar)
 /// altf10 transcribe config.toml klip    klibi yazıya döker
+/// altf10 check                          paketi denetler, sürümü yazar (güncelleme kullanır)
 fn main() -> Result<()> {
     // build.rs kitaplıkları geç yükletir; ilk GStreamer çağrısından önce yerleri bilinmeli.
     // Dağıtılan pakette programın yanındadırlar, geliştirirken kurulu GStreamer'da.
@@ -43,6 +45,9 @@ fn main() -> Result<()> {
         unsafe { std::env::set_var("PATH", std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(&path)))?) };
     }
     let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "check") {
+        return update::check();
+    }
     // Ayarlar okununca oradaki seçim geçerli olur.
     lang::set("");
     let mut save_after = None;
@@ -102,7 +107,15 @@ fn start(command: &str, config: PathBuf, args: &[String], save_after: Option<Dur
             if save_after.is_none() && Config::load(&config).is_ok_and(|c| recorder::is_running(&c)) {
                 return ui::run(config);
             }
-            recorder::run(&config, save_after)
+            if save_after.is_none() {
+                match update::apply(&config) {
+                    Ok(true) => return recorder::spawn_self(&[config.as_os_str()], false),
+                    Ok(false) => {}
+                    Err(e) => log::error!("{e:#}"),
+                }
+            }
+            recorder::run(&config, save_after)?;
+            update::restart(&config)
         }
     }
 }

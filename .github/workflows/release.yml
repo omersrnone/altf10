@@ -40,6 +40,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           ./package.ps1 $env:VERSION
+          # The updater runs the same check before it installs a version.
+          $says = & "target/altf10-$env:VERSION-windows-x64/altf10.exe" check | Out-String
+          if ("v$($says.Trim())" -ne $env:VERSION) { throw "The packaged program did not start: $says" }
           $zip = Get-Item target/altf10-*.zip
           "$((Get-FileHash $zip).Hash.ToLower())  $($zip.Name)" | Set-Content "$zip.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -62,5 +65,8 @@ jobs:
       - run: gh run download "$GITHUB_RUN_ID" --name package
       # The release may already exist if it was created on the GitHub page.
       - run: |
-          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
-          gh release upload "$GITHUB_REF_NAME" altf10-*.zip* --clobber
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" altf10-*.zip* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" altf10-*.zip* --verify-tag --generate-notes
+          fi

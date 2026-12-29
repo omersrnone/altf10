@@ -21,11 +21,13 @@ Instant replay for your desktop. altf10 keeps the last few minutes of your scree
 
 You need 64-bit Windows 10 or 11 and a graphics card with a hardware H.264 or H.265 encoder. The program is not signed, so Windows SmartScreen may show a warning.
 
-To update, quit altf10 from the tray and extract the new zip over the old folder. Your settings, log and clipboard vault live next to `altf10.exe` and are not in the zip.
+altf10 checks GitHub for a new version every six hours and downloads it in the background. It installs the next time altf10 starts, or right away when you click **Update and restart** in the tray menu. You can turn this off in Settings.
+
+To update by hand, quit altf10 from the tray and extract the new zip over the old folder. Your settings, log and clipboard vault live next to `altf10.exe` and are not in the zip.
 
 ## Privacy
 
-Clips, transcripts and clipboard history stay on your computer. altf10 goes online only when you choose to download the speech model (574 MB).
+Clips, transcripts and clipboard history stay on your computer. altf10 goes online only to check GitHub for updates, which you can turn off, and to download the speech model (574 MB) when you choose to.
 
 The clipboard vault is a SQLCipher database. If you forget the password, its contents cannot be recovered. When it is on, the history also keeps copies that password managers mark as private.
 

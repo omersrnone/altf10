@@ -213,7 +213,7 @@ pub fn install(cfg: &Config) -> Result<()> {
     Ok(())
 }
 
-fn download(url: &str, sha: &str, to: &Path) -> Result<()> {
+pub fn download(url: &str, sha: &str, to: &Path) -> Result<()> {
     let part = to.with_extension("part");
     let ok = quiet(Command::new("curl").args(["-sSLf", "--retry", "3", "-o"]).arg(&part).arg(url))
         .status()

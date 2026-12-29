@@ -58,7 +58,7 @@ pub fn hotkey_taken(cfg: &Config) -> bool {
     cfg.pano_dir().join("hotkey-taken").exists()
 }
 
-fn running(cfg: &Config) -> bool {
+pub fn running(cfg: &Config) -> bool {
     File::open(cfg.pano_dir().join("lock")).is_ok_and(|f| f.try_lock().is_err())
 }
 

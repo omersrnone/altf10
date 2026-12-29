@@ -54,6 +54,8 @@ pub struct Config {
     pub keep_covers: bool,
     /// Arayüz dili: "tr", "en"; boşsa sistemin dili.
     pub ui_language: String,
+    /// Yeni sürüm kendiliğinden indirilip kurulsun.
+    pub auto_update: bool,
     #[serde(rename = "clipboard", alias = "pano")]
     pub pano: Pano,
     /// config.toml dosyasının klasörü; whisper ve kanal seçimleri burada durur.
@@ -78,6 +80,7 @@ impl Default for Config {
             language: if en() { "auto" } else { "tr" }.into(),
             keep_covers: false,
             ui_language: String::new(),
+            auto_update: true,
             pano: Pano::default(),
             base: PathBuf::new(),
         }
@@ -139,7 +142,7 @@ impl Config {
 
     /// Kaydı ilgilendiren bir ayar farklıysa tampon baştan başlamalı.
     pub fn same_recording(&self, other: &Self) -> bool {
-        let part = |c: &Self| toml::to_string(&Self { keep_covers: false, pano: Pano::default(), ui_language: String::new(), ..c.clone() }).ok();
+        let part = |c: &Self| toml::to_string(&Self { keep_covers: false, pano: Pano::default(), ui_language: String::new(), auto_update: true, ..c.clone() }).ok();
         part(self) == part(other)
     }
 

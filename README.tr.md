@@ -21,11 +21,13 @@ Masaüstün için anında tekrar. altf10 ekranının ve seslerin son birkaç dak
 
 64 bit Windows 10 ya da 11 ve donanımsal H.264 ya da H.265 sıkıştırıcısı olan bir ekran kartı gerekir. Program imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
 
-Güncellemek için altf10'u tepsiden kapat, yeni zip'i eski klasörün üstüne çıkar. Ayarların, günlük ve pano kasası `altf10.exe`'nin yanında durur, zip'in içinde yoktur.
+altf10 altı saatte bir GitHub'da yeni sürüm var mı diye bakar ve arka planda indirir. Yeni sürüm altf10 bir daha açılınca kurulur; beklemek istemezsen tepsi menüsünden **Güncelle ve yeniden başlat**'a bas. Ayarlar'dan kapatabilirsin.
+
+Elle güncellemek için altf10'u tepsiden kapat, yeni zip'i eski klasörün üstüne çıkar. Ayarların, günlük ve pano kasası `altf10.exe`'nin yanında durur, zip'in içinde yoktur.
 
 ## Gizlilik
 
-Klipler, metinler ve pano geçmişi bilgisayarından çıkmaz. altf10 yalnızca konuşma modelini indirmeyi seçersen (574 MB) internete bağlanır.
+Klipler, metinler ve pano geçmişi bilgisayarından çıkmaz. altf10 yalnızca GitHub'da güncelleme aramak (kapatılabilir) ve istersen konuşma modelini indirmek (574 MB) için internete bağlanır.
 
 Pano kasası SQLCipher veritabanıdır. Şifreyi unutursan içindekiler geri getirilemez. Açıkken, şifre yöneticilerinin gizli işaretlediği kopyalar da saklanır.
 
