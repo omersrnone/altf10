@@ -1,0 +1,18 @@
+/target
+
+# Programın bu klasörde tuttuğu kişisel dosyalar
+/config.toml
+/config.toml.part
+/channels.toml
+/log*.txt
+/clipboard
+/thumbnails
+/whisper
+/*.mkv
+/*.mp4
+
+# Eski sürümün adları
+/gunluk*.txt
+/kanallar.toml
+/kucuk-resimler
+/pano

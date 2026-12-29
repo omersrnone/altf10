@@ -1,0 +1,57 @@
+# altf10
+
+Masaüstün için anında tekrar. altf10 ekranının ve seslerin son birkaç dakikasını hazır tutar; kısayola basınca klip olarak kaydeder.
+
+[English](README.md)
+
+## Özellikler
+
+- **Anında tekrar:** son 1-180 dakikayı bellekte ya da diskte tutar. `Ctrl+Alt+F10` ile kaydeder.
+- **Az kaynak:** ekran kartındaki video sıkıştırıcıyı kullanır (NVIDIA, AMD ya da Intel).
+- **Ayrı ses kanalları:** her ses çıkışı ve mikrofon ayrı kanaldır. İzlerken ya da MP4'e aktarırken tek tek açıp kapatabilir, seslerini ayarlayabilirsin.
+- **Aranabilir konuşma:** klipleri [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ile kendi bilgisayarında yazıya döker. Satıra tıklayınca o ana atlar.
+- **Şifreli pano geçmişi (başta kapalı):** yazı, link, resim ve dosyalar. `Ctrl+Alt+V` ile açılır, şifreyle korunur.
+- **Türkçe ve İngilizce:** ilk açılışta Windows'un dilini seçer, Ayarlar'dan değişir.
+
+## Windows'a kurulum
+
+1. [Releases](https://github.com/omersrnone/altf10/releases/latest) sayfasından zip'i indir, yazma iznin olan bir klasöre çıkar.
+2. `altf10.exe`'yi çalıştır. Tepside simgesi çıkar ve kayıt başlar.
+3. Kliplerin ve ayarlar için tepsi simgesine tıkla.
+
+64 bit Windows 10 ya da 11 ve donanımsal H.264 ya da H.265 sıkıştırıcısı olan bir ekran kartı gerekir. Program imzalı olmadığı için Windows SmartScreen uyarı gösterebilir.
+
+Güncellemek için altf10'u tepsiden kapat, yeni zip'i eski klasörün üstüne çıkar. Ayarların, günlük ve pano kasası `altf10.exe`'nin yanında durur, zip'in içinde yoktur.
+
+## Gizlilik
+
+Klipler, metinler ve pano geçmişi bilgisayarından çıkmaz. altf10 yalnızca konuşma modelini indirmeyi seçersen (574 MB) internete bağlanır.
+
+Pano kasası SQLCipher veritabanıdır. Şifreyi unutursan içindekiler geri getirilemez. Açıkken, şifre yöneticilerinin gizli işaretlediği kopyalar da saklanır.
+
+## Derleme
+
+[Rust](https://rustup.rs) stable gerekir.
+
+**Windows:** Visual Studio C++ derleme araçlarını ve GStreamer'ı kur. `dev.ps1` GStreamer'ı bulup cargo'yu çalıştırır.
+
+```powershell
+winget install gstreamerproject.gstreamer
+.\dev.ps1 run --release
+.\dev.ps1 test
+```
+
+**Linux ve macOS:** kodu var ve CI derliyor, ama henüz gerçek bilgisayarda denenmedi, hazır paketi de yok. Gereken paketler [ci.yml](.github/workflows/ci.yml) dosyasında.
+
+## Sürüm yayınlama
+
+`Cargo.toml` içindeki `version` değerini değiştir, commitle, aynı numarayla etiket gönder. CI test eder, derler ve Windows zip'ini yayınlar.
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+## Üçüncü taraf yazılımlar
+
+Windows paketinde [GStreamer](https://gstreamer.freedesktop.org) kitaplıkları vardır. Lisansları zip'teki `licenses` klasöründedir.
