@@ -3,8 +3,8 @@ use super::{Audio, Screen, devices};
 use crate::{capture::set, config::Config};
 use anyhow::{Context, Result};
 
-/// Sırayla denenir; ilk çalışan kullanılır.
-pub const ENCODERS: &[(&str, &str)] = &[
+/// Aynı karttakiler bu sırayla denenir; ilk çalışan kullanılır.
+const ENCODERS: &[(&str, &str)] = &[
     ("nvd3d11h265enc", "h265"),
     ("amfh265enc", "h265"),
     ("qsvh265enc", "h265"),
@@ -13,6 +13,58 @@ pub const ENCODERS: &[(&str, &str)] = &[
     ("qsvh264enc", "h264"),
     ("mfh264enc", "h264"),
 ];
+
+/// En güçlü kartın sıkıştırıcısı önce gelir. Ekran başka karta bağlıysa kareyi GStreamer taşır.
+pub fn encoders() -> Vec<(String, &'static str)> {
+    let gpus = gpus();
+    let mut all: Vec<_> = ENCODERS
+        .iter()
+        .flat_map(|&(name, codec)| names(name).map(move |n| (n, codec)))
+        .map(|(name, codec)| (rank(&name, luid(&name), &gpus), name, codec))
+        .collect();
+    all.sort_by_key(|e| e.0);
+    all.into_iter().map(|(_, name, codec)| (name, codec)).collect()
+}
+
+/// GStreamer aynı markanın ikinci kartını "amfh265device1enc" diye adlandırır.
+fn names(first: &str) -> impl Iterator<Item = String> {
+    // Media Foundation'ın sonraki aygıtları yazılımsal olabilir, onlar alınmaz.
+    let count = if first.starts_with("mf") { 1 } else { 4 };
+    let base = first.trim_end_matches("enc").to_owned();
+    std::iter::once(first.to_owned()).chain((1..count).map(move |i| format!("{base}device{i}enc")))
+}
+
+/// Küçük olan önce denenir. Kartı bilinmeyenler ve son çare olan Media Foundation sona kalır.
+fn rank(name: &str, luid: Option<i64>, gpus: &[i64]) -> usize {
+    if name.starts_with("mf") {
+        return usize::MAX;
+    }
+    luid.and_then(|l| gpus.iter().position(|g| *g == l)).unwrap_or(gpus.len())
+}
+
+/// Sıkıştırıcının bağlı olduğu kartın Windows kimliği.
+fn luid(encoder: &str) -> Option<i64> {
+    use gstreamer::prelude::*;
+    let e = gstreamer::ElementFactory::make(encoder).build().ok()?;
+    e.find_property("adapter-luid")?;
+    Some(e.property("adapter-luid"))
+}
+
+/// Kartların kimlikleri, Windows'un performans sırasıyla (harici, ayrı, tümleşik).
+/// Windows 10 1803'ten eskiyse boş döner ve ENCODERS sırası geçerli olur.
+fn gpus() -> Vec<i64> {
+    use windows::Win32::Graphics::Dxgi::*;
+    unsafe {
+        let Ok(factory) = CreateDXGIFactory1::<IDXGIFactory6>() else { return vec![] };
+        (0..)
+            .map_while(|i| {
+                factory.EnumAdapterByGpuPreference::<IDXGIAdapter1>(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE).ok()
+            })
+            .filter_map(|a| a.GetDesc1().ok())
+            .map(|d| (i64::from(d.AdapterLuid.HighPart) << 32) | i64::from(d.AdapterLuid.LowPart))
+            .collect()
+    }
+}
 
 pub fn screen(cfg: &Config, _encoder: &str) -> Result<Screen> {
     let screen = devices("d3d11screencapturedeviceprovider")?
@@ -72,4 +124,25 @@ pub fn pump() {
 /// Kısayolu işletim sistemi engelliyorsa kullanıcıya ne yapacağını söyler.
 pub fn hotkey_blocked() -> Option<&'static str> {
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prefers_the_stronger_gpu() {
+        // Kart 2 güçlü olan, kart 1 tümleşik.
+        let sorted = |mut all: Vec<(&'static str, Option<i64>)>| {
+            all.sort_by_key(|(name, luid)| rank(name, *luid, &[2, 1]));
+            all.into_iter().map(|e| e.0).collect::<Vec<_>>()
+        };
+        let amd = vec![("amfh265enc", Some(1)), ("amfh265device1enc", Some(2)), ("amfh264device1enc", Some(2))];
+        assert_eq!(sorted(amd), ["amfh265device1enc", "amfh264device1enc", "amfh265enc"]);
+        // Ayrı kartta sıkıştırıcı yoksa tümleşik olan, Media Foundation'dan önce denenir.
+        let weak = vec![("mfh264enc", Some(2)), ("nvd3d11h265enc", None), ("qsvh264enc", Some(1))];
+        assert_eq!(sorted(weak), ["qsvh264enc", "nvd3d11h265enc", "mfh264enc"]);
+        assert_eq!(names("amfh265enc").nth(1).unwrap(), "amfh265device1enc");
+        assert_eq!(names("mfh264enc").count(), 1);
+    }
 }

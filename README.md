@@ -7,7 +7,7 @@ Instant replay for your desktop. altf10 keeps the last few minutes of your scree
 ## Features
 
 - **Instant replay:** keeps the last 1 to 180 minutes in memory or on disk. Saves with `Ctrl+Alt+F10`.
-- **Low load:** uses the video encoder on your graphics card (NVIDIA, AMD or Intel).
+- **Low load:** uses the video encoder on your graphics card (NVIDIA, AMD or Intel). On Windows laptops with two graphics cards it uses the more powerful one.
 - **Separate audio tracks:** every output device and microphone is its own track. Turn tracks on or off and set their volume while watching or exporting to MP4.
 - **Searchable speech:** turns clips into text with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) on your own computer. Click a line to jump to that moment.
 - **Encrypted clipboard history (off by default):** text, links, images and files, opened with `Ctrl+Alt+V` and protected by a password.

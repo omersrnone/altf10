@@ -27,6 +27,7 @@ tray-icon = { version = "0.29", default-features = false, features = ["ksni"] }
 embed-resource = "3"
 
 [target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Graphics_Dxgi"] }
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Globalization",

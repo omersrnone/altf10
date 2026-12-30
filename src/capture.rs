@@ -46,14 +46,14 @@ pub fn start(cfg: &Config, ring: &Arc<Mutex<Ring>>, epoch: Instant) -> Result<Ca
         return try_start(cfg, ring, epoch, None);
     }
     let mut last = err_tr!("Donanım video sıkıştırıcısı bulunamadı", "No hardware video encoder found");
-    for enc in platform::ENCODERS.iter().filter(|e| gst::ElementFactory::find(e.0).is_some()) {
-        match try_start(cfg, ring, epoch, Some(*enc)) {
+    for (enc, codec) in platform::encoders().iter().filter(|e| gst::ElementFactory::find(&e.0).is_some()) {
+        match try_start(cfg, ring, epoch, Some((enc, codec))) {
             Ok(c) => {
-                log::info!("Video: {}", enc.0);
+                log::info!("Video: {enc}");
                 return Ok(c);
             }
             Err(e) => {
-                error_tr!("{} çalışmadı: {e:#}", "{} did not work: {e:#}", enc.0);
+                error_tr!("{} çalışmadı: {e:#}", "{} did not work: {e:#}", enc);
                 last = e;
             }
         }
