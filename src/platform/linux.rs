@@ -16,7 +16,7 @@ use std::{
 };
 
 /// Sırayla denenir; ilk çalışan kullanılır. Sondaki işlemciyi kullanır, son çaredir.
-pub const ENCODERS: &[(&str, &str)] = &[
+const ENCODERS: &[(&str, &str)] = &[
     ("nvh265enc", "h265"),
     ("vah265enc", "h265"),
     ("vah265lpenc", "h265"),
@@ -25,6 +25,10 @@ pub const ENCODERS: &[(&str, &str)] = &[
     ("vah264lpenc", "h264"),
     ("x264enc", "h264"),
 ];
+
+pub fn encoders() -> Vec<(String, &'static str)> {
+    ENCODERS.iter().map(|&(name, codec)| (name.into(), codec)).collect()
+}
 
 fn wayland() -> bool {
     std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty())

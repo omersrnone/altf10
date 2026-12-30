@@ -7,7 +7,7 @@ Masaüstün için anında tekrar. altf10 ekranının ve seslerin son birkaç dak
 ## Özellikler
 
 - **Anında tekrar:** son 1-180 dakikayı bellekte ya da diskte tutar. `Ctrl+Alt+F10` ile kaydeder.
-- **Az kaynak:** ekran kartındaki video sıkıştırıcıyı kullanır (NVIDIA, AMD ya da Intel).
+- **Az kaynak:** ekran kartındaki video sıkıştırıcıyı kullanır (NVIDIA, AMD ya da Intel). İki ekran kartlı Windows laptoplarda güçlü olanı seçer.
 - **Ayrı ses kanalları:** her ses çıkışı ve mikrofon ayrı kanaldır. İzlerken ya da MP4'e aktarırken tek tek açıp kapatabilir, seslerini ayarlayabilirsin.
 - **Aranabilir konuşma:** klipleri [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ile kendi bilgisayarında yazıya döker. Satıra tıklayınca o ana atlar.
 - **Şifreli pano geçmişi (başta kapalı):** yazı, link, resim ve dosyalar. `Ctrl+Alt+V` ile açılır, şifreyle korunur.

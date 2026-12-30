@@ -16,8 +16,12 @@ use objc2_screen_capture_kit::{
 use std::{cell::Cell, ptr::NonNull, sync::mpsc, time::Duration};
 
 /// Sırayla denenir; ilk çalışan kullanılır.
-pub const ENCODERS: &[(&str, &str)] =
+const ENCODERS: &[(&str, &str)] =
     &[("vtenc_h265_hw", "h265"), ("vtenc_h264_hw", "h264"), ("vtenc_h264", "h264")];
+
+pub fn encoders() -> Vec<(String, &'static str)> {
+    ENCODERS.iter().map(|&(name, codec)| (name.into(), codec)).collect()
+}
 
 fn permission() -> &'static str {
     tr("Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı bölümünden izin ver ve programı yeniden aç", "Allow it in System Settings > Privacy & Security > Screen Recording, then open the app again")
